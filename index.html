@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Simulado Prático: Recurso de Revista — Prof. Adriano Március de Souza</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+ :root { --azul: #1a3a6e; --azul2: #2563eb; --azul3: #3b82f6; --ouro: #c9a84c; --ouro2: #f0c96a; --bg: #0d1b2a; --txt: #e8edf5; --txt2: #9db4cc; --verde: #22c55e; --verm: #ef4444; }
+ * { box-sizing: border-box; margin: 0; padding: 0; }
+ body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--txt); height: 100vh; overflow: hidden; cursor: none; }
+ #cursor { width: 14px; height: 14px; border: 2px solid var(--ouro); border-radius: 50%; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999; transition: transform .1s ease; mix-blend-mode: difference; }
+ #cursor.big { transform: scale(3); opacity: .5; }
+ #progress-bar { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--ouro), var(--azul3)); transition: width .4s ease; z-index: 100; width: 0%; }
+ .slide { display: none; position: absolute; inset: 0; flex-direction: column; justify-content: center; align-items: center; padding: 40px 60px; animation: slideIn .45s cubic-bezier(.22,1,.36,1); }
+ .slide.active { display: flex; }
+ @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+ .slide.capa { background: linear-gradient(145deg, #0a1628 0%, #112240 50%, #0d1b2a 100%); }
+ .slide.pratica { background: linear-gradient(145deg, #0a1a0e, #0d1b2a); }
+ .badge { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 4px; color: var(--ouro); text-transform: uppercase; border: 1px solid rgba(201,168,76,.4); padding: 6px 18px; border-radius: 40px; margin-bottom: 20px; }
+ .capa-title { font-family: 'Playfair Display', serif; font-size: clamp(28px, 4vw, 45px); font-weight: 900; text-align: center; background: linear-gradient(135deg, #ffffff 30%, var(--ouro2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1.1; }
+ .author { font-size: 15px; color: var(--ouro); font-weight: 600; margin-top: 10px; }
+ .slide-header { text-align: center; margin-bottom: 20px; width: 100%; }
+ .slide-title { font-family: 'Playfair Display', serif; font-size: clamp(20px, 3vw, 26px); font-weight: 700; color: #fff; }
+ .questao-box { background: rgba(37,99,235,.08); border: 1px solid rgba(37,99,235,.25); border-radius: 16px; padding: 20px; width: 100%; max-width: 900px; }
+ .q-enunciado { font-size: 14px; line-height: 1.5; margin-bottom: 15px; color: var(--txt); }
+ .caso-tag { color: var(--ouro); font-weight: 700; text-transform: uppercase; font-size: 12px; margin-bottom: 5px; display: block; }
+ .q-opcao { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 12px; cursor: pointer; font-size: 13px; width: 100%; text-align: left; margin-top: 8px; color: var(--txt2); transition: 0.2s; }
+ .q-opcao:hover { border-color: var(--azul3); color: #fff; }
+ .q-opcao.certa { border-color: var(--verde); color: var(--verde); background: rgba(34,197,94,0.1); }
+ .q-opcao.errada { border-color: var(--verm); color: var(--verm); background: rgba(239,68,68,0.1); }
+ .q-feedback { margin-top: 10px; padding: 10px; border-radius: 8px; font-size: 12px; display: none; }
+ #nav { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; z-index: 200; background: rgba(13,27,42,0.9); padding: 10px 20px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.1); }
+ .nav-btn { background: none; border: 1px solid rgba(255,255,255,0.2); color: #fff; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; }
+ #slide-counter { font-family: 'DM Mono', monospace; font-size: 11px; min-width: 80px; text-align: center; }
+</style>
+</head>
+<body>
+<div id="cursor"></div>
+<div id="progress-bar"></div>
+
+<!-- SLIDE 1 -->
+<div class="slide capa active">
+ <div class="badge">Laboratório Processual</div>
+ <div class="capa-title">Recurso de Revista:<br>10 Casos Práticos para Desafio</div>
+ <div class="author">Prof. Adriano Március de Souza</div>
+</div>
+
+<!-- QUESTÃO 1 -->
+<div class="slide pratica">
+ <div class="slide-header"><div class="slide-title">Caso 01: O Limite da Prova</div></div>
+ <div class="questao-box">
+ <span class="caso-tag">Cenário:</span>
+ <p class="q-enunciado">Uma empresa de tecnologia perdeu em 2ª instância (TRT). O acórdão afirmou, com base em 3 testemunhas, que o funcionário trabalhava 12h por dia. A empresa quer interpor RR alegando que os depoimentos foram contraditórios e pede que o TST reavalie a ata de audiência. Como o TST deve proceder?</p>
+ <button class="q-opcao" onclick="responder(this,'errada','Valoração de prova é matéria fática.')">A) Admitir o recurso para garantir o contraditório.</button>
+ <button class="q-opcao" onclick="responder(this,'certa','Óbice da Súmula 126 do TST: vedado reexame de fatos e provas.')">B) Denegar seguimento por óbice da Súmula 126 do TST.</button>
+ <button class="q-opcao" onclick="responder(this,'errada','A transcendência não supera a vedação fática.')">C) Admitir, se houver transcendência econômica.</button>
+ <div class="q-feedback"></div>
+ </div>
+</div>
+
+<!-- QUESTÃO 2 -->
+<div class="slide pratica">
+ <div class="slide-header"><div class="slide-title">Caso 02: Rito Sumaríssimo</div></div>
+ <div class="questao-box">
+ <span class="caso-tag">Cenário:</span>
+ <p class="q-enunciado">Em uma causa de 15 salários mínimos (Sumaríssimo), o reclamante interpõe RR alegando que o acórdão do TRT violou um artigo da CLT (Lei Federal). Este recurso é cabível?</p>
+ <button class="q-opcao" onclick="responder(this,'errada','Sumaríssimo não admite violação de lei federal.')">A) Sim, pois violação de lei é hipótese geral do Art. 896.</button>
+ <button class="q-opcao" onclick="responder(this,'certa','No sumaríssimo, apenas CF, Súmula do TST ou Súmula Vinculante (Art. 896, §9º).')">B) Não. Cabe apenas por violação da CF, Súmula do TST ou Vinculante do STF.</button>
+ <button class="q-opcao" onclick="responder(this,'errada','O valor não altera o rol de cabimento.')">C) Sim, se houver divergência entre TRTs.</button>
+ <div class="q-feedback"></div>
+ </div>
+</div>
+
+<!-- QUESTÃO 3 -->
+<div class="slide pratica">
+ <div class="slide-header"><div class="slide-title">Caso 03: Fase de Execução</div></div>
+ <div class="questao-box">
+ <span class="caso-tag">Cenário:</span>
+ <p class="q-enunciado">Na fase de execução, o juiz determina a penhora de um bem que a empresa alega ser impenhorável por lei federal. O TRT mantém a penhora. Cabe RR alegando violação à lei federal de impenhorabilidade?</p>
+ <button class="q-opcao" onclick="responder(this,'errada','Execução exige ofensa direta à CF.')">A) Sim, para evitar o enriquecimento sem causa.</button>
+ <button class="q-opcao" onclick="responder(this,'certa','Art. 896, §2º CLT: na execução, só cabe RR por ofensa direta à CF.')">B) Não. Em execução, o RR só cabe por ofensa direta e literal à Constituição.</button>
+ <button class="q-opcao" onclick="responder(this,'errada','Execução fiscal é a única exceção, o que não é o caso.')">C) Sim, pois trata-se de matéria de ordem pública.</button>
+ <div class="q-feedback"></div>
+ </div>
+</div>
+
+<!-- QUESTÃO 4 -->
+<div class="slide pratica">
+ <div class="slide-header"><div class="slide-title">Caso 04: Prequestionamento</div></div>
+ <div class="questao-box">
+ <span class="caso-tag">Cenário:</span>
+ <p class="q-enunciado">O advogado interpõe RR sobre um tema que o TRT não mencionou no acórdão, apesar de constar na petição inicial. O advogado não interpôs Embargos de Declaração no TRT. O que acontecerá no TST?</p>
+ <button class="q-opcao" onclick="responder(this,'errada','O TST não supre omissões do TRT sem EDs.')">A) O TST analisará, pois a matéria estava na inicial.</button>
+ <button class="q-opcao" onclick="responder(this,'certa','Súmula 297/TST: Inexistindo manifestação do TRT, falta o prequestionamento.')">B) O recurso não será conhecido por falta de prequestionamento (Súmula 297).</button>
+ <button class="q-opcao" onclick="responder(this,'errada','O prequestionamento ficto exige EDs prévios.')">C) Ocorrerá o prequestionamento ficto automático.</button>
+ <div class="q-feedback"></div>
+ </div>
+</div>
+
+<!-- QUESTÃO 5 -->
+<div class="slide pratica">
+ <div class="slide-header"><div class="slide-title">Caso 05: Transcendência Política</div></div>
+ <div class="questao-box">
+ <span class="caso-tag">Cenário:</span>
+ <p class="q-enunciado">Um TRT decide contra uma Súmula consolidada do TST sobre adicional de periculosidade. A empresa recorre. Qual indicador de transcendência deve ser focado?</p>
+ <button class="q-opcao" onclick="responder(this,'errada','Social foca em direitos fundamentais do trabalhador.')">A) Transcendência Social.</button>
+ <button class="q-opcao" onclick="responder(this,'certa','Desrespeito à instância superior configura transcendência política.')">B) Transcendência Política.</button>
+ <button class="q-opcao" onclick="responder(this,'errada','Econômica foca apenas no valor monetário.')">C) Transcendência Econômica.</button>
+ <div class="q-feedback"></div>
+ </div>
+</div>
+<!-- QUESTÃO 6 -->
+<div class="slide pratica">
+ <div class="slide-header"><div class="slide-title">Caso 06: Agravo de Instrumento</div></div>
+ <div class="questao-box">
+ <span class="caso-tag">Cenário:</span>
+ <p class="q-enunciado">O Presidente do TRT nega seguimento ao seu Recurso de Revista por entender que não há transcendência. Qual a medida judicial cabível para tentar fazer o TST analisar o recurso?</p>
+ <button class="q-opcao" onclick="responder(this,'errada','Agravo Regimental é para decisões internas do próprio tribunal.')">A) Agravo Regimental.</button>
+ <button class="q-opcao" onclick="responder(this,'certa','O AIRR serve para destrancar recurso negado na origem (Art. 897, b, CLT).')">B) Agravo de Instrumento em Recurso de Revista (AIRR).</button>
+ <button class="q-opcao" onclick="responder(this,'errada','RO é para atacar sentenças, não decisões de admissibilidade.')">C) Recurso Ordinário.</button>
+ <div class="q-feedback"></div>
+ </div>
+</div>
+
+<!-- QUESTÃO 7 -->
+<div class="slide pratica">
+ <div class="slide-header"><div class="slide-title">Caso 07: Transcendência e Recurso</div></div>
+ <div class="questao-box">
+ <span class="caso-tag">Cenário:</span>
+ <p class="q-enunciado">Um Relator do TST, em sede de Agravo de Instrumento, nega a transcendência do seu recurso. De acordo com a Reforma de 2017, qual recurso você pode interpor desta decisão?</p>
+ <button class="q-opcao" onclick="responder(this,'certa','Art. 896-A, §4º da CLT: a decisão é irrecorrível no âmbito do TST.')">A) Nenhum. A decisão é irrecorrível no âmbito do TST.</button>
+ <button class="q-opcao" onclick="responder(this,'errada','A Reforma de 2017 vedou o agravo neste caso específico.')">B) Agravo Interno para a Turma.</button>
+ <button class="q-opcao" onclick="responder(this,'errada','EDs só caberiam se houvesse omissão, não para reformar mérito.')">C) Embargos de Declaração.</button>
+ <div class="q-feedback"></div>
+ </div>
+</div>
+
+<!-- QUESTÃO 8 -->
+<div class="slide pratica">
+ <div class="slide-header"><div class="slide-title">Caso 08: Depósito Recursal</div></div>
+ <div class="questao-box">
+ <span class="caso-tag">Cenário:</span>
+ <p class="q-enunciado">Uma Empresa de Pequeno Porte (EPP) deseja interpor Recurso de Revista. Qual o valor que ela deve recolher a título de depósito recursal, conforme a Reforma de 2017?</p>
+ <button class="q-opcao" onclick="responder(this,'errada','Isenção total é para filantrópicas e empresas em Recup. Judicial.')">A) Está isenta de depósito recursal.</button>
+ <button class="q-opcao" onclick="responder(this,'certa','Art. 899, §9º da CLT: EPP, ME e entidades sem fins lucrativos pagam metade.')">B) O valor deve ser recolhido pela metade.</button>
+ <button class="q-opcao" onclick="responder(this,'errada','O valor integral é a regra geral para empresas comuns.')">C) O valor integral do teto fixado pelo TST.</button>
+ <div class="q-feedback"></div>
+ </div>
+</div>
+
+<!-- QUESTÃO 9 -->
+<div class="slide pratica">
+ <div class="slide-header"><div class="slide-title">Caso 09: Cotejo Analítico</div></div>
+ <div class="questao-box">
+ <span class="caso-tag">Cenário:</span>
+ <p class="q-enunciado">O advogado interpõe RR por divergência jurisprudencial, mas apenas anexa o acórdão paradigma sem explicar as semelhanças e diferenças entre as teses. O recurso será conhecido?</p>
+ <button class="q-opcao" onclick="responder(this,'errada','A técnica do cotejo é requisito formal obrigatório.')">A) Sim, pois o acórdão anexo já prova a divergência.</button>
+ <button class="q-opcao" onclick="responder(this,'certa','Art. 896, §1º-A, III da CLT: exige-se a demonstração analítica do confronto.')">B) Não. Falta o cotejo analítico (demonstração analítica da divergência).</button>
+ <button class="q-opcao" onclick="responder(this,'errada','Isso não supre a falta de fundamentação técnica.')">C) Sim, se houver transcendência jurídica.</button>
+ <div class="q-feedback"></div>
+ </div>
+</div>
+
+<!-- QUESTÃO 10 -->
+<div class="slide pratica">
+ <div class="slide-header"><div class="slide-title">Caso 10: Efeito Suspensivo</div></div>
+ <div class="questao-box">
+ <span class="caso-tag">Cenário:</span>
+ <p class="q-enunciado">A empresa interpõe RR e quer impedir que o trabalhador inicie a execução provisória (saque de valores). Qual o efeito automático do Recurso de Revista?</p>
+ <button class="q-opcao" onclick="responder(this,'certa','No processo do trabalho, os recursos têm apenas efeito devolutivo (Art. 896, §1º).')">A) Apenas efeito devolutivo.</button>
+ <button class="q-opcao" onclick="responder(this,'errada','Efeito suspensivo é exceção e deve ser pedido via tutela.')">B) Efeito suspensivo automático.</button>
+ <button class="q-opcao" onclick="responder(this,'errada','O depósito garante o juízo, mas não suspende o processo.')">C) Efeito suspensivo se houver o depósito integral.</button>
+ <div class="q-feedback"></div>
+ </div>
+</div>
+
+<!-- FINAL -->
+<div class="slide capa">
+ <div class="capa-inner">
+ <div class="capa-title">Simulado Concluído</div>
+ <div class="author">Prof. Adriano Március de Souza</div>
+ <div class="badge">Recurso de Revista: Prática e Técnica</div>
+ </div>
+</div>
+
+<!-- NAVEGAÇÃO -->
+<div id="nav">
+ <button class="nav-btn" onclick="prevSlide()">‹</button>
+ <span id="slide-counter">1 / 12</span>
+ <button class="nav-btn" onclick="nextSlide()">›</button>
+</div>
+
+<script>
+let current = 0;
+const slidesList = document.querySelectorAll(".slide");
+const totalSlides = slidesList.length;
+const counter = document.getElementById("slide-counter");
+const progressBar = document.getElementById("progress-bar");
+
+function showSlide(i) {
+ slidesList.forEach(s => s.classList.remove("active"));
+ slidesList[i].classList.add("active");
+ current = i;
+ counter.textContent = (current + 1) + " / " + totalSlides;
+ progressBar.style.width = ((current + 1) / totalSlides * 100) + "%";
+}
+
+function nextSlide() { if (current < totalSlides - 1) showSlide(current + 1); }
+function prevSlide() { if (current > 0) showSlide(current - 1); }
+
+function responder(btn, tipo, feedback) {
+ const box = btn.closest('.questao-box');
+ if (box.dataset.respondido) return;
+ box.dataset.respondido = "1";
+ btn.classList.add(tipo);
+ const fbDiv = box.querySelector('.q-feedback');
+ fbDiv.textContent = feedback;
+ fbDiv.className = 'q-feedback ' + tipo;
+ fbDiv.style.display = 'block';
+ fbDiv.style.background = tipo === 'certa' ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)';
+ fbDiv.style.color = tipo === 'certa' ? '#86efac' : '#fca5a5';
+}
+
+document.addEventListener("keydown", e => {
+  switch(e.key){
+    case "ArrowRight": case "PageDown": case " ": nextSlide(); break;
+    case "ArrowLeft":  case "PageUp":             prevSlide(); break;
+  }
+});
+
+const cur = document.getElementById("cursor");
+document.addEventListener("mousemove", e => {
+  cur.style.left = e.clientX - 7 + "px";
+  cur.style.top  = e.clientY - 7 + "px";
+});
+document.addEventListener("mousedown", () => cur.classList.add("big"));
+document.addEventListener("mouseup",   () => cur.classList.remove("big"));
+
+window.onload = () => showSlide(0);
+</script>
+</body>
+</html>
